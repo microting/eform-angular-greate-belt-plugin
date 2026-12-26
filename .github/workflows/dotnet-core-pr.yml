@@ -4,24 +4,30 @@ on:
   pull_request:
     branches: [ master, stable, angular19 ]
 
+concurrency:
+  # Cancel superseded runs of the same PR; any other event gets its own run_id group and is never cancelled.
+  group: dotnet-core-pr.yml-${{ github.event.pull_request.number || github.run_id }}  # file name, not github.workflow: another workflow has the same name
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   greate-belt-pn-build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-greate-belt-plugin
     - name: 'Preparing Frontend checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
-        fetch-depth: 0
         repository: microting/eform-angular-frontend
         ref: ${{ github.base_ref }}
         path: eform-angular-frontend
     - name: 'Preparing items planning checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
-        fetch-depth: 0
         repository: microting/eform-angular-items-planning-plugin
         ref: ${{ github.base_ref }}
         path: eform-angular-items-planning-plugin
@@ -50,6 +56,7 @@ jobs:
     runs-on: ubuntu-24.04 # Playwright cannot install chromium on ubuntu-latest (26.04) yet, see microting/eform-angular-frontend#8222
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-greate-belt-plugin
     - uses: actions/download-artifact@v4
@@ -77,12 +84,14 @@ jobs:
         node-version: 22
     - name: 'Preparing Frontend checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-frontend
         ref: ${{ github.base_ref }}
         path: eform-angular-frontend
     - name: 'Preparing ItemsPlanning checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-items-planning-plugin
         ref: ${{ github.base_ref }}
@@ -136,6 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-greate-belt-plugin
     - name: Create docker network
@@ -163,6 +173,7 @@ jobs:
         test: [a]
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-greate-belt-plugin
     - name: Create docker network
@@ -185,12 +196,14 @@ jobs:
         node-version: 22
     - name: 'Preparing Frontend checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-frontend
         ref: ${{ github.base_ref }}
         path: eform-angular-frontend
     - name: 'Preparing ItemsPlanning checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-items-planning-plugin
         ref: ${{ github.base_ref }}
